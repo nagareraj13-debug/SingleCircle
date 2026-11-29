@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" id="metaThemeColor" content="#070b14" />
+  <title>SingleCircle — Owner Panel</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #070b14;
+      --bg-canvas:
+        radial-gradient(90% 45% at 50% 15%, rgba(37, 99, 235, 0.13) 0%, transparent 72%),
+        linear-gradient(180deg, #070b14 0%, #050811 100%);
+      --bg-elevated: #0c1220;
+      --surface: rgba(255, 255, 255, 0.045);
+      --surface-strong: rgba(255, 255, 255, 0.088);
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
+      --muted: #7e8da8;
+      --hairline: rgba(148, 163, 184, 0.12);
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --accent-text: #7dd3fc;
+      --icon-btn-bg: #131824;
+      --icon-btn-ring: #262e40;
+      --icon-btn-shadow: inset 0 1px 1px rgba(255,255,255,0.09), 0 4px 14px rgba(0,0,0,0.48);
+      --icon-color: #ffffff;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.15);
+      color-scheme: dark;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f7fd;
+      --bg-canvas:
+        radial-gradient(90% 45% at 50% 15%, rgba(59, 130, 246, 0.09) 0%, transparent 72%),
+        linear-gradient(180deg, #f4f7fd 0%, #edf2fc 100%);
+      --bg-elevated: #ffffff;
+      --surface: rgba(15, 23, 42, 0.04);
+      --surface-strong: rgba(15, 23, 42, 0.08);
+      --text: #0b1120;
+      --text-soft: #334155;
+      --muted: #64748b;
+      --hairline: rgba(15, 23, 42, 0.09);
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.11);
+      --accent-text: #2563eb;
+      --icon-btn-bg: #ffffff;
+      --icon-btn-ring: #e2e8f0;
+      --icon-btn-shadow: inset 0 1px 1px rgba(255,255,255,0.9), 0 4px 12px rgba(15,23,42,0.08);
+      --icon-color: #0f172a;
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.11);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      color-scheme: light;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif; }
+    html, body {
+      min-height:100dvh; background-color:var(--bg); background-image:var(--bg-canvas);
+      background-attachment:fixed; background-repeat:no-repeat; background-size:100% 100%;
+      color:var(--text); transition:background-color .25s ease, color .25s ease; overflow-x:hidden;
+    }
+
+    /* Gatekeeper Loading Screen */
+    .gate-screen {
+      position:fixed; inset:0; z-index:999; background-color:var(--bg); background-image:var(--bg-canvas);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      text-align:center; padding:24px; gap:12px;
+    }
+    .spinner {
+      width:38px; height:38px; border-radius:50%;
+      border:3px solid var(--surface-strong); border-top-color:var(--accent);
+      animation:spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    /* Topbar */
+    .topbar {
+      position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between;
+      padding:max(14px,env(safe-area-inset-top)) 20px 10px; max-width:760px; width:100%; margin:0 auto;
+      backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    }
+    .brand-group { display:flex; align-items:center; gap:10px; }
+    .brand { font-size:20px; font-weight:800; letter-spacing:-0.03em; }
+    .brand span { background:linear-gradient(135deg,#7dd3fc,#3b82f6); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .owner-chip {
+      font-size:10px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase;
+      padding:3px 9px; border-radius:999px; background:var(--accent-soft); color:var(--accent-text);
+      border:1px solid rgba(96,165,250,0.28);
+    }
+
+    .top-actions { display:flex; align-items:center; gap:8px; }
+    .tactile-btn {
+      width:40px; height:40px; border-radius:50%; background:var(--icon-btn-bg);
+      border:1.8px solid var(--icon-btn-ring); box-shadow:var(--icon-btn-shadow);
+      color:var(--icon-color); display:grid; place-items:center; cursor:pointer; transition:transform .15s ease; flex-shrink:0;
+    }
+    .tactile-btn:active { transform:scale(0.91); }
+    .tactile-btn svg { width:18px; height:18px; stroke-width:2; }
+
+    main { max-width:760px; width:100%; margin:0 auto; padding:10px 18px 60px; }
+
+    /* Stats Grid */
+    .stats-grid {
+      display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-bottom:18px;
+    }
+    @media (max-width: 540px) {
+      .stats-grid { grid-template-columns:repeat(2, 1fr); }
+    }
+    .stat-card {
+      background:var(--surface); border:1px solid var(--hairline); border-radius:18px;
+      padding:13px 14px; display:flex; flex-direction:column; gap:4px;
+    }
+    .stat-label { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; }
+    .stat-val { font-size:24px; font-weight:800; letter-spacing:-0.03em; }
+    .stat-val.accent { color:var(--accent-text); }
+    .stat-val.success { color:var(--success); }
+    .stat-val.danger { color:var(--danger); }
+
+    /* Tabs */
+    .tab-strip {
+      display:flex; gap:8px; overflow-x:auto; padding:2px 0 14px; scrollbar-width:none; margin-bottom:4px;
+    }
+    .tab-strip::-webkit-scrollbar { display:none; }
+    .tab-pill {
+      position:relative; border:1px solid var(--hairline); background:var(--surface); color:var(--text-soft);
+      border-radius:999px; padding:9px 16px; font-size:12.5px; font-weight:700;
+      cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:7px; flex-shrink:0;
+    }
+    .tab-pill.active {
+      background:linear-gradient(135deg,#3b82f6,#2563eb); color:#fff; border-color:transparent;
+      box-shadow:0 4px 16px rgba(37,99,235,0.38);
+    }
+    .pill-count {
+      font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:999px;
+      background:rgba(255,255,255,0.16); color:inherit;
+    }
+    .pill-count.alert { background:var(--danger); color:#fff; }
+
+    /* Search & Filter */
+    .search-line {
+      display:flex; align-items:center; gap:10px; padding:11px 14px;
+      background:var(--surface); border:1px solid var(--hairline); border-radius:999px; margin-bottom:12px;
+    }
+    .search-line:focus-within { border-color:var(--accent); }
+    .search-line svg { width:17px; height:17px; color:var(--muted); flex-shrink:0; }
+    .search-line input { width:100%; background:transparent; border:none; outline:none; color:var(--text); font-size:14px; font-weight:500; }
+    .search-line input::placeholder { color:var(--muted); }
+
+    .filter-row { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:16px; }
+    .filter-chip {
+      border:1px solid var(--hairline); background:var(--surface); color:var(--muted);
+      border-radius:999px; padding:6px 12px; font-size:11.5px; font-weight:700; cursor:pointer;
+    }
+    .filter-chip.active { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-text); }
+
+    /* Cards */
+    .card-list { display:flex; flex-direction:column; gap:12px; }
+    .item-card {
+      background:var(--surface); border:1px solid var(--hairline); border-radius:20px;
+      padding:15px; display:flex; flex-direction:column; gap:12px;
+    }
+    .item-card.critical { border-color:rgba(239,68,68,0.45); background:rgba(239,68,68,0.06); }
+    .item-card.banned { opacity:0.8; border-color:rgba(239,68,68,0.35); }
+    .item-card.deleted { opacity:0.65; }
+
+    .card-top { display:flex; align-items:center; gap:12px; }
+    .avatar-wrap { position:relative; width:46px; height:46px; flex-shrink:0; }
+    .avatar {
+      width:46px; height:46px; border-radius:50%; object-fit:cover;
+      background:var(--accent-soft); color:var(--accent-text);
+      display:grid; place-items:center; font-weight:800; font-size:17px;
+    }
+    .online-dot {
+      position:absolute; bottom:1px; right:1px; width:11px; height:11px;
+      border-radius:50%; background:var(--success); border:2px solid var(--bg);
+    }
+    .card-title-wrap { flex:1; min-width:0; }
+    .card-name-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .card-name { font-size:15px; font-weight:800; }
+    .card-handle { font-size:12px; font-weight:600; color:var(--accent-text); }
+    .card-sub { font-size:12px; color:var(--muted); margin-top:2px; word-break:break-word; }
+
+    .badge {
+      font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em;
+      padding:2.5px 8px; border-radius:999px; flex-shrink:0;
+    }
+    .badge.owner { background:rgba(168,85,247,0.18); color:#d8b4fe; }
+    .badge.active { background:var(--success-soft); color:var(--success); }
+    .badge.banned, .badge.critical { background:var(--danger-soft); color:var(--danger); }
+    .badge.deleted, .badge.warn { background:var(--warn-soft); color:var(--warn); }
+    .badge.neutral { background:var(--surface-strong); color:var(--text-soft); }
+
+    /* Private Info Grid (Owner-Only from userPrivate) */
+    .private-grid {
+      display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;
+      background:rgba(0,0,0,0.18); border:1px solid var(--hairline); border-radius:14px; padding:10px 12px;
+    }
+    [data-theme="light"] .private-grid { background:rgba(15,23,42,0.03); }
+    @media (max-width: 480px) {
+      .private-grid { grid-template-columns:1fr; }
+    }
+    .priv-item { display:flex; flex-direction:column; gap:2px; min-width:0; }
+    .priv-label { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); }
+    .priv-val { font-size:12.5px; font-weight:600; color:var(--text); word-break:break-all; }
+
+    .msg-quote {
+      background:rgba(0,0,0,0.22); border-left:3px solid var(--danger);
+      border-radius:10px; padding:10px 12px; font-size:13px; line-height:1.45; color:var(--text-soft); word-break:break-word;
+    }
+    [data-theme="light"] .msg-quote { background:rgba(220,38,38,0.06); }
+
+    .card-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .btn {
+      border:none; border-radius:999px; padding:8px 15px; font-size:12px; font-weight:700;
+      cursor:pointer; background:var(--surface-strong); color:var(--text); transition:transform .14s ease;
+    }
+    .btn:active { transform:scale(0.95); }
+    .btn.primary { background:linear-gradient(135deg,#3b82f6,#2563eb); color:#fff; box-shadow:0 4px 12px rgba(37,99,235,0.32); }
+    .btn.danger { background:var(--danger-soft); color:var(--danger); }
+    .btn.success { background:var(--success-soft); color:var(--success); }
+    .btn.warn { background:var(--warn-soft); color:var(--warn); }
+    .btn:disabled { opacity:0.5; pointer-events:none; }
+
+    /* Story Grid */
+    .story-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:12px; }
+    .story-card {
+      background:var(--surface); border:1px solid var(--hairline); border-radius:18px;
+      overflow:hidden; display:flex; flex-direction:column;
+    }
+    .story-thumb {
+      width:100%; height:170px; background:#000; display:flex; align-items:center; justify-content:center;
+      overflow:hidden; cursor:pointer;
+    }
+    .story-thumb img, .story-thumb video { width:100%; height:100%; object-fit:cover; }
+    .story-meta { padding:10px 12px; display:flex; flex-direction:column; gap:6px; }
+
+    /* Security Audit Card */
+    .audit-box {
+      background:var(--surface); border:1px solid var(--hairline); border-radius:20px;
+      padding:18px; display:flex; flex-direction:column; gap:12px;
+    }
+    .audit-status {
+      display:inline-flex; align-items:center; gap:8px; font-size:13.5px; font-weight:800;
+      padding:8px 14px; border-radius:14px; width:fit-content;
+    }
+    .audit-status.clean { background:var(--success-soft); color:var(--success); }
+    .audit-status.dirty { background:var(--warn-soft); color:var(--warn); }
+
+    /* Lightbox */
+    .lightbox {
+      position:fixed; inset:0; z-index:90; background:rgba(0,0,0,0.95);
+      display:flex; flex-direction:column; align-items:center; justify-content:center; padding:18px; gap:12px;
+    }
+    .lightbox img, .lightbox video { max-width:100%; max-height:78dvh; border-radius:14px; object-fit:contain; }
+    .lightbox-close {
+      position:absolute; top:max(16px,env(safe-area-inset-top)); right:16px;
+      width:40px; height:40px; border-radius:50%; border:none; background:rgba(255,255,255,0.16);
+      color:#fff; font-size:18px; cursor:pointer; display:grid; place-items:center;
+    }
+
+    .empty-note { text-align:center; color:var(--muted); font-size:13.5px; padding:34px 12px; line-height:1.5; }
+    .toast {
+      position:fixed; top:max(66px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
+      background:var(--bg-elevated); border:1px solid var(--hairline); color:var(--text);
+      padding:10px 18px; border-radius:999px; font-size:13px; font-weight:600;
+      z-index:95; box-shadow:0 10px 30px rgba(0,0,0,0.45);
+    }
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Strict Owner Verification Screen -->
+  <div id="gateScreen" class="gate-screen">
+    <div class="spinner" id="gateSpinner"></div>
+    <h2 id="gateTitle" style="font-size:19px;font-weight:800;">Verifying Owner Access...</h2>
+    <p id="gateSub" style="font-size:13px;color:var(--muted);max-width:300px;">Checking SingleCircle administrator permissions securely.</p>
+  </div>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="brand-group">
+      <button class="tactile-btn" onclick="window.location.href='app.html'" aria-label="Back to App" title="Back to App">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <div>
+        <div class="brand">Single<span>Circle</span></div>
+      </div>
+      <span class="owner-chip">Owner</span>
+    </div>
+
+    <div class="top-actions">
+      <button class="tactile-btn" id="themeToggleBtn" aria-label="Toggle theme" title="Toggle theme">
+        <svg id="sunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+        </svg>
+        <svg id="moonIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+      </button>
+      <button class="tactile-btn" id="logoutBtn" aria-label="Log Out" title="Log Out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Live Metrics -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Active Users</span>
+        <span class="stat-val accent" id="statActiveUsers">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Online Now</span>
+        <span class="stat-val success" id="statOnlineUsers">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Open Reports</span>
+        <span class="stat-val danger" id="statOpenReports">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Live Stories</span>
+        <span class="stat-val" id="statLiveStories">0</span>
+      </div>
+    </section>
+
+    <!-- Section Tabs -->
+    <div class="tab-strip">
+      <button class="tab-pill active" id="tabBtn-users" onclick="switchAdminTab('users')">
+        Users <span class="pill-count" id="tabCntUsers">0</span>
+      </button>
+      <button class="tab-pill" id="tabBtn-reports" onclick="switchAdminTab('reports')">
+        Safety Reports <span class="pill-count alert hidden" id="tabCntReports">0</span>
+      </button>
+      <button class="tab-pill" id="tabBtn-stories" onclick="switchAdminTab('stories')">
+        Stories <span class="pill-count" id="tabCntStories">0</span>
+      </button>
+      <button class="tab-pill" id="tabBtn-security" onclick="switchAdminTab('security')">
+        Privacy Audit <span class="pill-count hidden" id="tabCntLeaks">0</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: USERS (Public + Private Split View) -->
+    <section id="panel-users">
+      <div class="search-line">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="userSearchInput" placeholder="Search name, @username, email, city or UID..." autocomplete="off" />
+      </div>
+
+      <div class="filter-row" id="userFilterRow">
+        <button class="filter-chip active" data-filter="all">All</button>
+        <button class="filter-chip" data-filter="active">Active</button>
+        <button class="filter-chip" data-filter="online">Online</button>
+        <button class="filter-chip" data-filter="banned">Banned</button>
+        <button class="filter-chip" data-filter="deleted">Deleted</button>
+      </div>
+
+      <div id="usersList" class="card-list">
+        <div class="empty-note">Loading users...</div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REPORTS & AUTO SAFETY GUARD -->
+    <section id="panel-reports" class="hidden">
+      <div class="filter-row" id="reportFilterRow">
+        <button class="filter-chip active" data-filter="open">Open</button>
+        <button class="filter-chip" data-filter="auto">Auto Safety Guard</button>
+        <button class="filter-chip" data-filter="resolved">Resolved</button>
+        <button class="filter-chip" data-filter="all">All Reports</button>
+      </div>
+
+      <div id="reportsList" class="card-list">
+        <div class="empty-note">No safety reports yet.</div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ACTIVE STORIES -->
+    <section id="panel-stories" class="hidden">
+      <div id="storiesList" class="story-grid">
+        <div class="empty-note" style="grid-column:1/-1;">No active stories right now.</div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PRIVACY & LEGACY SCRUB AUDIT -->
+    <section id="panel-security" class="hidden">
+      <div class="audit-box">
+        <h3 style="font-size:17px;font-weight:800;">Zero-Leak Database Audit</h3>
+        <p style="font-size:13px;color:var(--muted);line-height:1.55;">
+          Checks every public <b>users</b> document for legacy sensitive fields (<code>email</code>, <code>dob</code>, <code>phone</code>, <code>lat</code>, <code>lng</code>, <code>blockedUsers</code>). If any old account still holds them, tap below to migrate private details to <b>userPrivate</b> and scrub them from public view permanently.
+        </p>
+        <div id="auditStatusBadge" class="audit-status clean">✓ Checking public collection...</div>
+        <div id="auditDetails" style="font-size:12.5px;color:var(--muted);"></div>
+        <div class="card-actions">
+          <button class="btn primary hidden" id="scrubAllBtn" type="button" onclick="scrubAllLegacyUsers()">Scrub All Legacy Fields Now</button>
+          <button class="btn" type="button" onclick="window.location.href='app.html'">Return to SingleCircle App</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Story Preview Lightbox -->
+  <div id="storyLightbox" class="lightbox hidden" onclick="closeStoryLightbox()">
+    <button class="lightbox-close" type="button" onclick="closeStoryLightbox()" aria-label="Close">✕</button>
+    <div id="lightboxMediaWrap" onclick="event.stopPropagation()"></div>
+    <div id="lightboxCaption" style="font-size:13.5px;color:#e2e8f0;text-align:center;max-width:440px;"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const htmlEl = document.documentElement, sunIcon = document.getElementById("sunIcon"), moonIcon = document.getElementById("moonIcon"), metaTheme = document.getElementById("metaThemeColor");
+    function applyTheme(t) {
+      htmlEl.setAttribute("data-theme", t); localStorage.setItem("sc_theme", t);
+      const d = t === "dark"; sunIcon.classList.toggle("hidden", !d); moonIcon.classList.toggle("hidden", d);
+      metaTheme.setAttribute("content", d ? "#070b14" : "#f4f7fd");
+    }
+    applyTheme(localStorage.getItem("sc_theme") || "dark");
+    document.getElementById("themeToggleBtn").addEventListener("click", () => applyTheme(htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+
+    window.switchAdminTab = (tab) => {
+      ["users", "reports", "stories", "security"].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`tabBtn-${t}`).classList.toggle("active", t === tab);
+      });
+    };
+
+    window.closeStoryLightbox = () => {
+      document.getElementById("storyLightbox").classList.add("hidden");
+      document.getElementById("lightboxMediaWrap").innerHTML = "";
+    };
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField,
+      collection, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyACZOLeOz4XOK6dO1LW0Nbf27ng2ZPaC08",
+      authDomain: "singlecircle.firebaseapp.com",
+      projectId: "singlecircle",
+      storageBucket: "singlecircle.firebasestorage.app",
+      messagingSenderId: "145275527506",
+      appId: "1:145275527506:web:e223164b91c7c759f0da8b",
+      measurementId: "G-D9EGP5N3PF"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let myUid = null;
+    let publicUsers = [];
+    let privateUsersMap = {};
+    let allReports = [];
+    let activeStories = [];
+    let storiesById = {};
+    let userSearch = "", userFilter = "all", reportFilter = "open";
+    let listenersStarted = false;
+
+    const LEGACY_KEYS = ["email", "dob", "phone", "lat", "lng", "blockedUsers"];
+
+    const esc = (s = "") => String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function isDeletedUser(u) {
+      return !!(u && (u.accountDeleted || u.status === "deleted"));
+    }
+
+    function hasLegacyLeak(u) {
+      return LEGACY_KEYS.some(k => u[k] !== undefined);
+    }
+
+    function formatTime(val, fallbackMs = 0) {
+      try {
+        const d = val?.toDate ? val.toDate() : (fallbackMs ? new Date(fallbackMs) : null);
+        if (!d || Number.isNaN(d.getTime())) return "—";
+        return d.toLocaleString([], { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" });
+      } catch {
+        return "—";
+      }
+    }
+
+    function formatDobWithAge(dobStr = "") {
+      if (!dobStr) return "Not provided";
+      const dob = new Date(dobStr);
+      if (Number.isNaN(dob.getTime())) return dobStr;
+      const today = new Date();
+      let age = today.getFullYear() - dob.getFullYear();
+      const m = today.getMonth() - dob.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+      return `${dobStr} (${age} yrs)`;
+    }
+
+    function getUserPhoto(u) {
+      if (isDeletedUser(u)) return "";
+      return u?.customPhotoURL || u?.photoURL || "";
+    }
+
+    function avatarHtml(u) {
+      if (isDeletedUser(u)) return `<div class="avatar" style="opacity:0.45;">✕</div>`;
+      const src = getUserPhoto(u);
+      if (src) return `<img class="avatar" src="${esc(src)}" alt="" onerror="this.style.display='none'" />`;
+      return `<div class="avatar">${esc((u?.name || "U").trim().charAt(0).toUpperCase())}</div>`;
+    }
+
+    // 1. STRICT OWNER / ADMIN GATEKEEPER
+    onAuthStateChanged(auth, async (user) => {
+      const gateTitle = document.getElementById("gateTitle");
+      const gateSub = document.getElementById("gateSub");
+
+      if (!user) {
+        window.location.href = "index.html";
+        return;
+      }
+      myUid = user.uid;
+
+      try {
+        const snap = await getDoc(doc(db, "users", myUid));
+        const role = snap.exists() ? snap.data().role : "";
+        if (role !== "admin" && role !== "owner") {
+          document.getElementById("gateSpinner").classList.add("hidden");
+          gateTitle.textContent = "Access Restricted";
+          gateSub.textContent = "Owner privileges are required to view this panel. Redirecting...";
+          setTimeout(() => { window.location.href = "app.html"; }, 1200);
+          return;
+        }
+
+        document.getElementById("gateScreen").classList.add("hidden");
+        if (!listenersStarted) {
+          listenersStarted = true;
+          startAdminListeners();
+        }
+      } catch {
+        document.getElementById("gateSpinner").classList.add("hidden");
+        gateTitle.textContent = "Verification Failed";
+        gateSub.textContent = "Unable to verify owner permissions. Returning to app...";
+        setTimeout(() => { window.location.href = "app.html"; }, 1400);
+      }
+    });
+
+    // 2. REAL-TIME ADMIN LISTENERS (Public + Private + Reports + Stories)
+    function startAdminListeners() {
+      onSnapshot(collection(db, "users"), (snap) => {
+        publicUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+      }, () => toast("Failed to load users list."));
+
+      onSnapshot(collection(db, "userPrivate"), (snap) => {
+        const nextMap = {};
+        snap.docs.forEach(d => { nextMap[d.id] = d.data(); });
+        privateUsersMap = nextMap;
+        renderAll();
+      }, () => toast("Could not read userPrivate — check Firestore Rules."));
+
+      onSnapshot(collection(db, "reports"), (snap) => {
+        allReports = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAtMs || b.createdAt?.toMillis?.() || 0) - (a.createdAtMs || a.createdAt?.toMillis?.() || 0));
+        renderStats();
+        renderReports();
+      }, () => toast("Could not load reports."));
+
+      onSnapshot(collection(db, "stories"), (snap) => {
+        const now = Date.now();
+        activeStories = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(s => s && s.expiresAt > now)
+          .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+        storiesById = {};
+        activeStories.forEach(s => { storiesById[s.id] = s; });
+        renderStats();
+        renderStories();
+      }, () => toast("Could not load stories."));
+    }
+
+    function renderAll() {
+      renderStats();
+      renderUsers();
+      renderReports();
+      renderAudit();
+    }
+
+    function renderStats() {
+      const activeCnt = publicUsers.filter(u => !isDeletedUser(u) && u.status !== "banned").length;
+      const onlineCnt = publicUsers.filter(u => !isDeletedUser(u) && u.status !== "banned" && u.online).length;
+      const openReportsCnt = allReports.filter(r => r.status !== "resolved").length;
+      const leakCnt = publicUsers.filter(u => hasLegacyLeak(u)).length;
+
+      document.getElementById("statActiveUsers").textContent = activeCnt;
+      document.getElementById("statOnlineUsers").textContent = onlineCnt;
+      document.getElementById("statOpenReports").textContent = openReportsCnt;
+      document.getElementById("statLiveStories").textContent = activeStories.length;
+
+      document.getElementById("tabCntUsers").textContent = publicUsers.length;
+      document.getElementById("tabCntStories").textContent = activeStories.length;
+
+      const repBadge = document.getElementById("tabCntReports");
+      repBadge.textContent = openReportsCnt;
+      repBadge.classList.toggle("hidden", openReportsCnt === 0);
+
+      const leakBadge = document.getElementById("tabCntLeaks");
+      leakBadge.textContent = leakCnt;
+      leakBadge.classList.toggle("hidden", leakCnt === 0);
+      leakBadge.classList.toggle("alert", leakCnt > 0);
+    }
+
+    // 3. RENDER USERS (Merged Public + userPrivate)
+    function renderUsers() {
+      const listEl = document.getElementById("usersList");
+      const q = userSearch.trim().toLowerCase().replace(/^@+/, "");
+
+      const filtered = publicUsers.filter(u => {
+        const priv = privateUsersMap[u.id] || {};
+        const deleted = isDeletedUser(u);
+        const banned = u.status === "banned";
+
+        if (userFilter === "active" && (deleted || banned)) return false;
+        if (userFilter === "online" && (deleted || banned || !u.online)) return false;
+        if (userFilter === "banned" && !banned) return false;
+        if (userFilter === "deleted" && !deleted) return false;
+
+        if (!q) return true;
+        const hay = `${u.id} ${u.name||""} ${u.username||""} ${u.city||""} ${u.country||""} ${u.college||""} ${priv.email||u.email||""}`.toLowerCase();
+        return hay.includes(q);
+      }).sort((a, b) => {
+        const aOwner = (a.role === "owner" || a.role === "admin") ? 1 : 0;
+        const bOwner = (b.role === "owner" || b.role === "admin") ? 1 : 0;
+        if (bOwner !== aOwner) return bOwner - aOwner;
+        const tA = a.lastActive?.toMillis?.() || a.lastLogin?.toMillis?.() || a.createdAt?.toMillis?.() || 0;
+        const tB = b.lastActive?.toMillis?.() || b.lastLogin?.toMillis?.() || b.createdAt?.toMillis?.() || 0;
+        return tB - tA;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-note">No users match this filter.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(u => {
+        const priv = privateUsersMap[u.id] || {};
+        const isSelf = u.id === myUid;
+        const isOwnerRole = u.role === "owner" || u.role === "admin";
+        const deleted = isDeletedUser(u);
+        const banned = u.status === "banned";
+        const leaky = hasLegacyLeak(u);
+
+        const emailVal = priv.email || u.email || "Not synced yet";
+        const dobVal = formatDobWithAge(priv.dob || u.dob || "");
+        const locVal = [u.city, u.country].filter(Boolean).join(", ") || "Global";
+        const lastSeenVal = formatTime(u.lastActive || u.lastLogin || u.createdAt);
+
+        let statusBadge = `<span class="badge active">Active</span>`;
+        if (deleted) statusBadge = `<span class="badge deleted">Deleted</span>`;
+        else if (banned) statusBadge = `<span class="badge banned">Banned</span>`;
+
+        const roleBadge = isOwnerRole ? `<span class="badge owner">${esc(u.role)}</span>` : "";
+        const leakBadge = leaky ? `<span class="badge warn">Legacy Fields</span>` : "";
+
+        let actionBtns = "";
+        if (!isSelf && !isOwnerRole && !deleted) {
+          actionBtns += banned
+            ? `<button class="btn success" onclick="toggleBanUser('${esc(u.id)}', false)">Unban User</button>`
+            : `<button class="btn danger" onclick="toggleBanUser('${esc(u.id)}', true)">Ban User</button>`;
+        }
+        if (leaky) {
+          actionBtns += `<button class="btn warn" onclick="scrubSingleUser('${esc(u.id)}')">Scrub Legacy Leak</button>`;
+        }
+        if (storiesById[u.id]) {
+          actionBtns += `<button class="btn" onclick="previewStory('${esc(u.id)}')">View Story</button>`;
+        }
+
+        return `
+          <div class="item-card ${banned ? "banned" : ""} ${deleted ? "deleted" : ""}">
+            <div class="card-top">
+              <div class="avatar-wrap">
+                ${avatarHtml(u)}
+                ${(!deleted && !banned && u.online) ? `<span class="online-dot"></span>` : ""}
+              </div>
+              <div class="card-title-wrap">
+                <div class="card-name-row">
+                  <span class="card-name">${esc(u.name || "Learner")}</span>
+                  ${u.username ? `<span class="card-handle">@${esc(u.username)}</span>` : ""}
+                  ${roleBadge}${statusBadge}${leakBadge}
+                </div>
+                <div class="card-sub">${esc(locVal)}${u.college ? ` • ${esc(u.college)}` : ""} • Last seen: ${esc(lastSeenVal)}</div>
+              </div>
+            </div>
+
+            <div class="private-grid">
+              <div class="priv-item">
+                <span class="priv-label">Private Email</span>
+                <span class="priv-val">${esc(emailVal)}</span>
+              </div>
+              <div class="priv-item">
+                <span class="priv-label">Date of Birth</span>
+                <span class="priv-val">${esc(dobVal)}</span>
+              </div>
+              <div class="priv-item">
+                <span class="priv-label">User ID</span>
+                <span class="priv-val" style="font-family:monospace;font-size:11px;opacity:0.85;">${esc(u.id)}</span>
+              </div>
+              <div class="priv-item">
+                <span class="priv-label">Stealth Settings</span>
+                <span class="priv-val">${u.ghostMode ? "Ghost ON" : "Discoverable"} • ${u.hideOnline ? "Online Hidden" : "Online Visible"}</span>
+              </div>
+            </div>
+
+            ${actionBtns ? `<div class="card-actions">${actionBtns}</div>` : ""}
+          </div>`;
+      }).join("");
+    }
+
+    // 4. RENDER REPORTS
+    function renderReports() {
+      const listEl = document.getElementById("reportsList");
+      const filtered = allReports.filter(r => {
+        if (reportFilter === "open") return r.status !== "resolved";
+        if (reportFilter === "resolved") return r.status === "resolved";
+        if (reportFilter === "auto") return !!r.autoFlagged;
+        return true;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-note">No reports in this category.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(r => {
+        const repUser = publicUsers.find(u => u.id === r.reportedUid);
+        const repPriv = privateUsersMap[r.reportedUid] || {};
+        const isCritical = r.severity === "CRITICAL" || r.severity === "HIGH";
+        const isResolved = r.status === "resolved";
+        const isAlreadyBanned = repUser?.status === "banned";
+        const isOwnerTarget = repUser?.role === "owner" || repUser?.role === "admin";
+
+        return `
+          <div class="item-card ${isCritical && !isResolved ? "critical" : ""}">
+            <div class="card-name-row">
+              <span class="badge ${isCritical ? "critical" : "warn"}">${esc(r.severity || "MEDIUM")}</span>
+              <span class="badge neutral">${esc(r.category || "Report")}</span>
+              <span class="badge ${isResolved ? "active" : "banned"}">${isResolved ? "Resolved" : "Open"}</span>
+              <span style="margin-left:auto;font-size:11px;color:var(--muted);font-weight:600;">${esc(formatTime(r.createdAt, r.createdAtMs))}</span>
+            </div>
+
+            <div style="font-size:13.5px;font-weight:700;">
+              Reported: ${esc(r.reportedName || "User")}
+              ${repPriv.email ? `<span style="font-weight:500;color:var(--accent-text);"> (${esc(repPriv.email)})</span>` : ""}
+            </div>
+            <div style="font-size:12px;color:var(--muted);">
+              By: ${esc(r.reporterName || "User")} • Context: ${esc(r.context || "App")}
+            </div>
+
+            <div class="msg-quote">${esc(r.flaggedMessage || r.reason || "No details provided.")}</div>
+
+            <div class="card-actions">
+              ${(r.reportedUid && !isOwnerTarget && r.reportedUid !== myUid) ? (
+                isAlreadyBanned
+                  ? `<button class="btn success" onclick="toggleBanUser('${esc(r.reportedUid)}', false)">Unban User</button>`
+                  : `<button class="btn danger" onclick="toggleBanUser('${esc(r.reportedUid)}', true)">Ban Reported User</button>`
+              ) : ""}
+              ${!isResolved
+                ? `<button class="btn primary" onclick="setReportStatus('${esc(r.id)}', 'resolved')">Mark Resolved</button>`
+                : `<button class="btn" onclick="setReportStatus('${esc(r.id)}', 'open')">Reopen</button>`}
+              <button class="btn" onclick="removeReport('${esc(r.id)}')">Delete</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    // 5. RENDER ACTIVE STORIES
+    function renderStories() {
+      const grid = document.getElementById("storiesList");
+      if (!activeStories.length) {
+        grid.innerHTML = `<div class="empty-note" style="grid-column:1/-1;">No active 24h stories right now.</div>`;
+        return;
+      }
+
+      grid.innerHTML = activeStories.map(s => {
+        const isImg = s.mediaType === "image" && typeof s.mediaData === "string" && s.mediaData.startsWith("data:image/");
+        const isVid = s.mediaType === "video" && typeof s.mediaData === "string" && s.mediaData.startsWith("data:video/");
+        const thumbHtml = isImg
+          ? `<img src="${s.mediaData}" alt="Story" />`
+          : (isVid ? `<video src="${s.mediaData}" muted playsinline></video>` : `<span style="color:var(--muted);font-size:12px;">Media</span>`);
+        const views = Array.isArray(s.viewers) ? s.viewers.length : 0;
+
+        return `
+          <div class="story-card">
+            <div class="story-thumb" onclick="previewStory('${esc(s.id)}')">${thumbHtml}</div>
+            <div class="story-meta">
+              <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.name || "Learner")}</div>
+              <div style="font-size:11px;color:var(--muted);">👁 ${views} views • ${esc(formatTime(null, s.createdAtMs))}</div>
+              ${s.caption ? `<div style="font-size:11.5px;color:var(--text-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.caption)}</div>` : ""}
+              <button class="btn danger" style="width:100%;margin-top:4px;padding:7px;" onclick="adminDeleteStory('${esc(s.id)}')">Delete Story</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    // 6. PRIVACY & LEGACY LEAK AUDIT
+    function renderAudit() {
+      const leakyUsers = publicUsers.filter(u => hasLegacyLeak(u));
+      const badge = document.getElementById("auditStatusBadge");
+      const details = document.getElementById("auditDetails");
+      const scrubBtn = document.getElementById("scrubAllBtn");
+
+      if (!leakyUsers.length) {
+        badge.className = "audit-status clean";
+        badge.textContent = "✓ 100% Clean — Zero Sensitive Fields in Public Users";
+        details.textContent = "No email, DOB, phone, or GPS coordinates exist in any public user profile.";
+        scrubBtn.classList.add("hidden");
+      } else {
+        badge.className = "audit-status dirty";
+        badge.textContent = `⚠ ${leakyUsers.length} Legacy Account${leakyUsers.length === 1 ? "" : "s"} Need Scrubbing`;
+        const summary = leakyUsers.map(u => {
+          const found = LEGACY_KEYS.filter(k => u[k] !== undefined).join(", ");
+          return `• ${u.name || u.id}: [${found}]`;
+        }).join("\n");
+        details.style.whiteSpace = "pre-line";
+        details.textContent = summary;
+        scrubBtn.classList.remove("hidden");
+      }
+    }
+
+    async function migrateAndScrubUser(u) {
+      const privPatch = { uid: u.id, updatedAt: serverTimestamp() };
+      if (u.email !== undefined) privPatch.email = u.email;
+      if (u.dob !== undefined) privPatch.dob = u.dob;
+      if (u.phone !== undefined) privPatch.phone = u.phone;
+      if (Array.isArray(u.blockedUsers)) privPatch.blockedUsers = u.blockedUsers;
+
+      await setDoc(doc(db, "userPrivate", u.id), privPatch, { merge: true });
+      await updateDoc(doc(db, "users", u.id), {
+        email: deleteField(),
+        dob: deleteField(),
+        phone: deleteField(),
+        lat: deleteField(),
+        lng: deleteField(),
+        blockedUsers: deleteField()
+      });
+    }
+
+    window.scrubSingleUser = async (uid) => {
+      const u = publicUsers.find(x => x.id === uid);
+      if (!u) return;
+      try {
+        await migrateAndScrubUser(u);
+        toast(`Scrubbed legacy fields for ${u.name || "user"}!`);
+      } catch {
+        toast("Scrub failed — check Firestore Rules.");
+      }
+    };
+
+    window.scrubAllLegacyUsers = async () => {
+      const leakyUsers = publicUsers.filter(u => hasLegacyLeak(u));
+      if (!leakyUsers.length) return;
+      const btn = document.getElementById("scrubAllBtn");
+      btn.disabled = true; btn.textContent = "Scrubbing...";
+      try {
+        for (const u of leakyUsers) {
+          await migrateAndScrubUser(u);
+        }
+        toast(`Successfully scrubbed ${leakyUsers.length} account(s)!`);
+      } catch {
+        toast("Some accounts could not be scrubbed. Check rules.");
+      } finally {
+        btn.disabled = false; btn.textContent = "Scrub All Legacy Fields Now";
+      }
+    };
+
+    // 7. MODERATION ACTIONS
+    window.toggleBanUser = async (uid, shouldBan) => {
+      if (uid === myUid) { toast("You cannot ban your own owner account."); return; }
+      const u = publicUsers.find(x => x.id === uid);
+      const label = u?.name || "this user";
+      if (!confirm(shouldBan ? `Ban ${label} from SingleCircle?` : `Unban ${label} and restore access?`)) return;
+
+      try {
+        await updateDoc(doc(db, "users", uid), {
+          status: shouldBan ? "banned" : "active",
+          online: false
+        });
+        if (shouldBan) await deleteDoc(doc(db, "stories", uid)).catch(() => {});
+        toast(shouldBan ? `${label} has been banned.` : `${label} has been unbanned.`);
+      } catch {
+        toast("Action failed — check Firestore Rules.");
+      }
+    };
+
+    window.setReportStatus = async (reportId, nextStatus) => {
+      try {
+        await updateDoc(doc(db, "reports", reportId), {
+          status: nextStatus,
+          resolvedAt: nextStatus === "resolved" ? serverTimestamp() : null,
+          resolvedBy: myUid
+        });
+        toast(nextStatus === "resolved" ? "Report marked as resolved." : "Report reopened.");
+      } catch {
+        toast("Could not update report.");
+      }
+    };
+
+    window.removeReport = async (reportId) => {
+      if (!confirm("Permanently delete this report?")) return;
+      try {
+        await deleteDoc(doc(db, "reports", reportId));
+        toast("Report deleted.");
+      } catch {
+        toast("Could not delete report.");
+      }
+    };
+
+    window.previewStory = (uid) => {
+      const s = storiesById[uid];
+      if (!s) { toast("Story expired or deleted."); return; }
+      const wrap = document.getElementById("lightboxMediaWrap");
+      const cap = document.getElementById("lightboxCaption");
+      if (s.mediaType === "video" && typeof s.mediaData === "string" && s.mediaData.startsWith("data:video/")) {
+        wrap.innerHTML = `<video src="${s.mediaData}" controls autoplay playsinline></video>`;
+      } else if (s.mediaType === "image" && typeof s.mediaData === "string" && s.mediaData.startsWith("data:image/")) {
+        wrap.innerHTML = `<img src="${s.mediaData}" alt="Story" />`;
+      } else {
+        wrap.innerHTML = `<div style="color:#fff;">Unsupported media</div>`;
+      }
+      cap.textContent = `${s.name || "Learner"}${s.caption ? ` — ${s.caption}` : ""}`;
+      document.getElementById("storyLightbox").classList.remove("hidden");
+    };
+
+    window.adminDeleteStory = async (uid) => {
+      if (!confirm("Delete this user's active story?")) return;
+      try {
+        await deleteDoc(doc(db, "stories", uid));
+        toast("Story deleted.");
+      } catch {
+        toast("Could not delete story.");
+      }
+    };
+
+    // 8. FILTER & SEARCH HANDLERS
+    document.getElementById("userSearchInput").addEventListener("input", (e) => {
+      userSearch = e.target.value;
+      renderUsers();
+    });
+
+    document.querySelectorAll("#userFilterRow .filter-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#userFilterRow .filter-chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        userFilter = btn.dataset.filter;
+        renderUsers();
+      });
+    });
+
+    document.querySelectorAll("#reportFilterRow .filter-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#reportFilterRow .filter-chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        reportFilter = btn.dataset.filter;
+        renderReports();
+      });
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await updateDoc(doc(db, "users", myUid), { online: false }).catch(() => {});
+      await signOut(auth);
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>
